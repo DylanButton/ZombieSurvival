@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 0bd00905a41f2ea4eb1f4d6ae6d7ab8b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 305458
+  packageName: Rooms+Boundaries Studio
+  packageVersion: 1.0
+  assetPath: Assets/Small Hedge/Rooms+Boundaries Studio/Scripts/MonoBehaviors/Node.cs
+  uploadId: 728565

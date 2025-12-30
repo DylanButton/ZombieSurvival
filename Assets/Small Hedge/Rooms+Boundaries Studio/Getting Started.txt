@@ -1,0 +1,7 @@
+Thank you for purchasing Rooms+Boundaries Studio!
+
+To get started, extract the package V2.0 (NOTE: If miagrating from V1.1.2, there might be some data loss for holes)
+
+Right click the heirarchy and navigate to 3D Object->Boundary
+Visit the tutorial video for a representation of the features: https://youtu.be/mSmuBzRyy-w
+Visit the documentation for a detailed overview: https://docs.google.com/document/d/1gAEh5tFnglUgAEJ607fkksNv2XvIjAi4woTkOfdgZ5U/edit?usp=sharing

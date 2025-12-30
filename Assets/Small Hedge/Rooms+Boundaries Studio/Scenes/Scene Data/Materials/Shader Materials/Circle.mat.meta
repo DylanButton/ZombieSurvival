@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: c6b517ca748c8964396e1d5cd80b8e4e
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 305458
+  packageName: Rooms+Boundaries Studio
+  packageVersion: 1.0
+  assetPath: Assets/Small Hedge/Rooms+Boundaries Studio/Scenes/Scene Data/Materials/Shader
+    Materials/Circle.mat
+  uploadId: 728565

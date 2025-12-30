@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: fc17f2e1fa6675b448b67021fd50ff77
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 625f186215c104763be7675aa2d941aa, type: 3}
+AssetOrigin:
+  serializedVersion: 1
+  productId: 305458
+  packageName: Rooms+Boundaries Studio
+  packageVersion: 2.0.1
+  assetPath: Assets/Small Hedge/Rooms+Boundaries Studio/Shaders/HDRP/Transparent/HDRP
+    Lit Transparent HDRP.shadergraph
+  uploadId: 818556

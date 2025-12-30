@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 51a8a527634ddb84890f068b617a1170
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 625f186215c104763be7675aa2d941aa, type: 3}
+AssetOrigin:
+  serializedVersion: 1
+  productId: 305458
+  packageName: Rooms+Boundaries Studio
+  packageVersion: 2.0.1
+  assetPath: Assets/Small Hedge/Rooms+Boundaries Studio/Shaders/URP/URP Lit Boundary.shadergraph
+  uploadId: 818556

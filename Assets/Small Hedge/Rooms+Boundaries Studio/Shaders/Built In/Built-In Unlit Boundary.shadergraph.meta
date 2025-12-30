@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: b5f733c3a77e848458e7d135f8d6afac
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 625f186215c104763be7675aa2d941aa, type: 3}
+AssetOrigin:
+  serializedVersion: 1
+  productId: 305458
+  packageName: Rooms+Boundaries Studio
+  packageVersion: 2.0.1
+  assetPath: Assets/Small Hedge/Rooms+Boundaries Studio/Shaders/Built In/Built-In
+    Unlit Boundary.shadergraph
+  uploadId: 818556

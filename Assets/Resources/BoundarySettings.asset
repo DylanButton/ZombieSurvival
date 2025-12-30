@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 023f0e4dd77a7834c96d473e1ed08b68, type: 3}
+  m_Name: BoundarySettings
+  m_EditorClassIdentifier: Assembly-CSharp::SmallHedge.Boundaries.Settings
+  runtime: 0
+  occlude: 1
+  edges: 1
+  gridSize: 1
+  gridOffset: {x: 0, y: 0}
+  layer:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  scroll: 0
+  wallColour: {r: 1, g: 1, b: 0, a: 0.5}
+  nodeColour: {r: 1, g: 1, b: 0, a: 0.5}
+  selectedColour: {r: 1, g: 0, b: 0, a: 0.5}
+  previewColour: {r: 0, g: 0, b: 1, a: 0.5}
+  split: 0
+  snap: 0
+  nodeSize: 0.2
+  globalHoleVertices: 4
+  globalHoleRadius: 1
+  globalHoleType: 0
