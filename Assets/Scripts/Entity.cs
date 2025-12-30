@@ -1,42 +1,40 @@
 using UnityEngine;
-using System;
 
 public class Entity : MonoBehaviour
 {
-    [SerializeField] private float startingHealth;
-    [SerializeField] float health;
+    [SerializeField] private float startingHealth = 100f;
+    [SerializeField] private float health;
     public Animator anim1;
     
-    // Events for AI and other systems
-    public event Action<float> OnHealthChanged;
-    public event Action OnDeath;
-    public event Action<float> OnDamageTaken;
+    // Events for AI and Spawner
+    public event System.Action OnDeath;
+    public event System.Action<float> OnDamageTaken;
     
     public float Health
     {
-        get
-        {
-            return health;
-        }
+        get { return health; }
         set
         {
             float oldHealth = health;
-            health = value;
-            Debug.Log(health);
-
-            // Notify health changed
-            OnHealthChanged?.Invoke(health);
+            health = Mathf.Max(0, value); // Prevent negative health
             
-            // Check if damage was taken
+            Debug.Log($"{gameObject.name} health: {health}");
+            
+            // Notify damage taken
             if (health < oldHealth)
             {
                 OnDamageTaken?.Invoke(health);
+                
+                // Play hurt animation
+                if (anim1 != null)
+                    anim1.SetTrigger("Hurt");
             }
             
-            if (health <= 0f)
+            // Check for death
+            if (health <= 0f && oldHealth > 0f)
             {
                 OnDeath?.Invoke();
-                Destroy(gameObject);
+                Die();
             }
         }
     }
@@ -46,7 +44,22 @@ public class Entity : MonoBehaviour
         Health = startingHealth;
     }
     
-    // Convenience method
+    void Die()
+    {
+        Debug.Log($"{gameObject.name} died!");
+        
+        // Play death animation
+        if (anim1 != null)
+            anim1.SetTrigger("Die");
+        
+        // Optional: Add delay before destruction
+        // Destroy(gameObject, 2f);
+        
+        // Immediate destruction (current behavior)
+        Destroy(gameObject);
+    }
+    
+    // Helper method
     public void TakeDamage(float damage)
     {
         Health -= damage;

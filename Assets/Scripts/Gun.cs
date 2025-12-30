@@ -5,24 +5,21 @@ using System.Collections;
 public class Gun : MonoBehaviour
 {
     [Header("Shooting Settings")]
-    public UnityEvent onGunShoot;          // For immediate effects (muzzle flash, sound)
-    public UnityEvent onBulletFired;       // For when bullet actually fires (after delay)
-    public float fireCooldown = 0.5f;      // Time between shots
+    public UnityEvent onGunShoot;          // Fires when bullet actually shoots (after all delays)
+    public float fireCooldown = 0.5f;
     public bool singleFire = true;
     public float currentCooldown;
     
-    [Header("Audio Timing Control")]
+    [Header("Audio Timing")]
     [SerializeField] private AudioSource gunAudioSource;
-    
-    [Header("Hammer Cock Audio")]
     [SerializeField] private AudioClip hammerCockSound;
-    [SerializeField] private float hammerCockVolume = 1f;
-    [SerializeField] private bool playHammerCockImmediately = true;
-    
-    [Header("Shoot Audio")]
     [SerializeField] private AudioClip shootSound;
+    [SerializeField] private float hammerCockVolume = 1f;
     [SerializeField] private float shootVolume = 1f;
-    [SerializeField] private float shootSoundDelay = 0f;  // Additional delay for shoot sound (after damage delay)
+    [SerializeField] private float shootSoundDelay = 0.2f; // When shoot sound plays after mouse press
+    
+    [Header("Damage Timing")]
+    [SerializeField] private float damageDelay = 0.2f;     // When bullet actually fires and damage is checked
     
     [Header("Visual & Animation")]
     public Animator anim1;
@@ -31,19 +28,15 @@ public class Gun : MonoBehaviour
     [Header("Damage System")]
     [SerializeField] private float damage = 25f;
     [SerializeField] private float bulletRange = 100f;
-    [SerializeField] private LayerMask targetLayers = ~0; // Default to all layers
+    [SerializeField] private LayerMask targetLayers = ~0;
     [SerializeField] private GameObject hitEffectPrefab;
     
-    [Header("Damage Timing")]
-    [SerializeField] private float damageDelay = 0.2f;  // Time between trigger pull and bullet impact
-    
-    [Header("Camera Shake")]
+    [Header("Camera Effects")]
     [SerializeField] private bool useCameraShake = true;
     [SerializeField] private float shakeIntensity = 0.1f;
     [SerializeField] private float shakeDuration = 0.1f;
     [SerializeField] private float shakeFrequency = 25f;
     private Transform cameraTransform;
-    private Vector3 originalCameraPos;
     
     [Header("Weapon Sway")]
     [SerializeField] private bool useWeaponSway = true;
@@ -67,109 +60,78 @@ public class Gun : MonoBehaviour
     
     private Coroutine currentShotRoutine;
     private bool canFire = true;
-    private bool isInShootingSequence = false; // Prevent overlapping shots
+    private bool isInShootingSequence = false;
+    private bool hasBulletFired = false;  // NEW: Track if bullet actually fired
     private Vector2 mouseLook;
 
     void Start()
     {
         currentCooldown = fireCooldown;
         
-        // Setup camera reference
-        if (Camera.main != null)
-        {
-            cameraTransform = Camera.main.transform;
-            originalCameraPos = cameraTransform.localPosition;
-        }
+        // Camera reference
+        cameraTransform = Camera.main.transform;
         
-        // Setup audio
+        // Audio setup
         if (gunAudioSource == null)
             gunAudioSource = GetComponent<AudioSource>();
         if (gunAudioSource == null)
             gunAudioSource = gameObject.AddComponent<AudioSource>();
         
-        // Store initial weapon position for sway
+        // Weapon sway setup
         initialSwayPosition = transform.localPosition;
         initialSwayRotation = transform.localRotation;
         
-        // Get character controller for weapon bob
+        // Character controller for weapon bob
         characterController = GetComponentInParent<CharacterController>();
     }
 
     void Update()
     {
-        // Handle cooldown
+        // Cooldown handling
         if (currentCooldown > 0)
-        {
             currentCooldown -= Time.deltaTime;
-        }
         
         // Get mouse input for sway
-        mouseLook = new Vector2(
-            Input.GetAxis("Mouse X"),
-            Input.GetAxis("Mouse Y")
-        );
+        mouseLook = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
         
         // Apply weapon sway
         if (useWeaponSway)
-        {
             ApplyWeaponSway();
-        }
         
-        // Handle recoil recovery
+        // Recoil recovery
         if (currentRecoil > 0)
-        {
             currentRecoil = Mathf.Max(0, currentRecoil - Time.deltaTime * recoilRecoverySpeed);
-        }
         
-        // Apply weapon bob when moving
+        // Weapon bob
         if (useWeaponBob && characterController != null)
-        {
             ApplyWeaponBob();
-        }
         
-        // Handle shooting input - only if not already in shooting sequence
+        // Shooting input - prevent overlapping sequences
         if (canFire && currentCooldown <= 0 && !isInShootingSequence)
         {
             if (singleFire && Input.GetMouseButtonDown(0))
-            {
                 StartShootingProcess();
-            }
             else if (!singleFire && Input.GetMouseButton(0))
-            {
                 StartShootingProcess();
-            }
         }
     }
     
     void ApplyWeaponSway()
     {
-        // Calculate sway based on mouse movement
         float swayX = Mathf.Clamp(-mouseLook.x * swayAmount, -maxSwayAmount, maxSwayAmount);
         float swayY = Mathf.Clamp(-mouseLook.y * swayAmount, -maxSwayAmount, maxSwayAmount);
         
-        // Calculate target position and rotation
         Vector3 targetPosition = initialSwayPosition + new Vector3(swayX, swayY, 0);
         Quaternion targetRotation = initialSwayRotation * 
             Quaternion.Euler(-swayY * 2, swayX * 2, swayX * 3);
         
         // Add recoil effect
         if (currentRecoil > 0)
-        {
             targetPosition += Vector3.back * currentRecoil * recoilAmount;
-        }
         
-        // Smoothly apply sway
-        transform.localPosition = Vector3.Lerp(
-            transform.localPosition, 
-            targetPosition, 
-            Time.deltaTime * swaySmoothness
-        );
-        
-        transform.localRotation = Quaternion.Slerp(
-            transform.localRotation, 
-            targetRotation, 
-            Time.deltaTime * swaySmoothness
-        );
+        // Smooth application
+        transform.localPosition = Vector3.Lerp(transform.localPosition, targetPosition, Time.deltaTime * swaySmoothness);
+        transform.localRotation = Quaternion.Slerp(transform.localRotation, targetRotation, Time.deltaTime * swaySmoothness);
     }
     
     void ApplyWeaponBob()
@@ -177,13 +139,10 @@ public class Gun : MonoBehaviour
         if (characterController.velocity.magnitude > 0.1f && characterController.isGrounded)
         {
             bobTimer += Time.deltaTime * bobSpeed;
-            
-            // Calculate bob offset
             float bobX = Mathf.Cos(bobTimer * 0.5f) * bobAmount;
             float bobY = Mathf.Sin(bobTimer) * bobAmount * 2;
-            
-            // Apply bob to weapon position
             Vector3 bobOffset = new Vector3(bobX, bobY, 0);
+            
             transform.localPosition = Vector3.Lerp(
                 transform.localPosition, 
                 initialSwayPosition + bobOffset, 
@@ -192,7 +151,6 @@ public class Gun : MonoBehaviour
         }
         else
         {
-            // Gradually return to original position
             bobTimer = 0;
             transform.localPosition = Vector3.Lerp(
                 transform.localPosition, 
@@ -204,11 +162,14 @@ public class Gun : MonoBehaviour
     
     void StartShootingProcess()
     {
-        // Reset cooldown immediately
+        // Only start if we can actually fire a bullet
+        if (isInShootingSequence || currentCooldown > 0)
+            return;
+            
         currentCooldown = fireCooldown;
-        isInShootingSequence = true; // Prevent overlapping shots
+        isInShootingSequence = true;
+        hasBulletFired = false;  // Reset bullet fired flag
         
-        // Start the shooting sequence with delay
         if (currentShotRoutine != null)
             StopCoroutine(currentShotRoutine);
         
@@ -217,105 +178,77 @@ public class Gun : MonoBehaviour
     
     IEnumerator ShootingSequence()
     {
-        // === STEP 1: IMMEDIATE EFFECTS (trigger pull, hammer cocking) ===
-        PlayImmediateEffects();
+        // === STEP 1: IMMEDIATE EFFECTS (Trigger Pull) ===
+        // Hammer cock sound plays instantly
+        if (hammerCockSound != null && gunAudioSource != null)
+            gunAudioSource.PlayOneShot(hammerCockSound, hammerCockVolume);
         
-        // Fire the onGunShoot event (for UI, recoil, etc.)
-        onGunShoot?.Invoke();
+        // Start animation
+        if (anim1 != null)
+            anim1.SetTrigger("Shoot");
         
         // Apply initial recoil
         currentRecoil = 1f;
         
-        // === STEP 2: WAIT FOR DAMAGE DELAY ===
-        yield return new WaitForSeconds(damageDelay);
+        // === STEP 2: WAIT FOR SHOOT SOUND DELAY ===
+        yield return new WaitForSeconds(shootSoundDelay);
         
-        // === STEP 3: ACTUAL BULLET FIRING (after delay) ===
-        FireBullet();
-        
-        // Fire the onBulletFired event
-        onBulletFired?.Invoke();
-        
-        // Allow next shot
-        isInShootingSequence = false;
-    }
-    
-    void PlayImmediateEffects()
-    {
-        // Animation
-        if (anim1 != null)
-            anim1.SetTrigger("Shoot");
-        
-        // Hammer cock sound - plays immediately on button press
-        if (playHammerCockImmediately && hammerCockSound != null && gunAudioSource != null)
+        // === STEP 3: PLAY SHOOT SOUND (Only if we're still in the shooting sequence) ===
+        // This prevents sound from playing if sequence was cancelled
+        if (isInShootingSequence && !hasBulletFired)
         {
-            gunAudioSource.PlayOneShot(hammerCockSound, hammerCockVolume);
+            if (shootSound != null && gunAudioSource != null)
+                gunAudioSource.PlayOneShot(shootSound, shootVolume);
+            
+            // Muzzle flash
+            if (muzzleFlash != null)
+                muzzleFlash.Play();
         }
         
-        // Muzzle flash
-        if (muzzleFlash != null)
-            muzzleFlash.Play();
+        // === STEP 4: WAIT FOR DAMAGE DELAY ===
+        if (damageDelay > shootSoundDelay)
+            yield return new WaitForSeconds(damageDelay - shootSoundDelay);
+        
+        // === STEP 5: BULLET FIRES (Damage Applied) ===
+        // Only fire bullet if we're still in the shooting sequence
+        if (isInShootingSequence && !hasBulletFired)
+        {
+            // Camera shake
+            if (useCameraShake && cameraTransform != null)
+                StartCoroutine(ShakeCamera());
+            
+            // Fire bullet (damage, hit effects) - enemy must be in crosshair NOW
+            FireBullet();
+            
+            // Mark that bullet has fired
+            hasBulletFired = true;
+            
+            // UnityEvent for other systems
+            onGunShoot?.Invoke();
+        }
+        
+        // === STEP 6: CLEANUP ===
+        isInShootingSequence = false;
     }
     
     void FireBullet()
     {
-        // Play shoot sound (if not already played immediately)
-        if (shootSound != null && gunAudioSource != null)
-        {
-            // If shootSoundDelay is > 0, wait before playing shoot sound
-            if (shootSoundDelay > 0)
-            {
-                StartCoroutine(PlayShootSoundDelayed());
-            }
-            else
-            {
-                gunAudioSource.PlayOneShot(shootSound, shootVolume);
-            }
-        }
-        
-        // Camera shake
-        if (useCameraShake && cameraTransform != null)
-        {
-            StartCoroutine(ShakeCamera());
-        }
-        
-        // Create ray from camera
+        // Raycast for bullet - uses CURRENT camera position/direction
         Ray gunRay = new Ray(cameraTransform.position, cameraTransform.forward);
-        
-        // Debug visualization
         Debug.DrawRay(cameraTransform.position, cameraTransform.forward * bulletRange, Color.red, 1f);
         
-        // Raycast to check for hits
         if (Physics.Raycast(gunRay, out RaycastHit hitInfo, bulletRange, targetLayers))
         {
-            // Show hit effect
+            // Hit effect
             if (hitEffectPrefab != null)
-            {
                 Instantiate(hitEffectPrefab, hitInfo.point, Quaternion.LookRotation(hitInfo.normal));
-            }
             
-            // Apply damage to entity
+            // Damage - only applied if enemy is in crosshair AFTER the delay
             if (hitInfo.collider.TryGetComponent(out Entity enemy))
             {
                 Debug.Log($"Hit {enemy.name} for {damage} damage!");
                 enemy.Health -= damage;
             }
-            else
-            {
-                Debug.Log($"Hit {hitInfo.collider.name}");
-            }
-        }
-        else
-        {
-            Debug.Log("Shot missed!");
-        }
-    }
-    
-    IEnumerator PlayShootSoundDelayed()
-    {
-        yield return new WaitForSeconds(shootSoundDelay);
-        if (gunAudioSource != null)
-        {
-            gunAudioSource.PlayOneShot(shootSound, shootVolume);
         }
     }
     
@@ -327,42 +260,32 @@ public class Gun : MonoBehaviour
         while (elapsedTime < shakeDuration)
         {
             elapsedTime += Time.deltaTime;
-            
-            // Calculate shake amount
             float shakeStrength = Mathf.Clamp01(1 - (elapsedTime / shakeDuration));
             
-            // Apply perlin noise for smooth random shake
             float offsetX = Mathf.PerlinNoise(Time.time * shakeFrequency, 0) * 2 - 1;
             float offsetY = Mathf.PerlinNoise(0, Time.time * shakeFrequency) * 2 - 1;
-            float offsetZ = Mathf.PerlinNoise(Time.time * shakeFrequency, Time.time * shakeFrequency) * 2 - 1;
             
-            Vector3 shakeOffset = new Vector3(offsetX, offsetY, offsetZ) * 
-                                 shakeIntensity * shakeStrength;
-            
+            Vector3 shakeOffset = new Vector3(offsetX, offsetY, 0) * shakeIntensity * shakeStrength;
             cameraTransform.localPosition = originalPos + shakeOffset;
             
             yield return null;
         }
         
-        // Return camera to original position
         cameraTransform.localPosition = originalPos;
     }
     
-    // ========== PUBLIC METHODS FOR AUDIO CONTROL ==========
+    // ========== PUBLIC METHODS ==========
     
-    // Control whether hammer cock sound plays immediately
-    public void SetPlayHammerCockImmediately(bool playImmediately)
+    public void SetShootSoundDelay(float newDelay)
     {
-        playHammerCockImmediately = playImmediately;
+        shootSoundDelay = Mathf.Max(0f, newDelay);
     }
     
-    // Set delay for shoot sound (additional delay after damage delay)
-    public void SetShootSoundDelay(float delay)
+    public void SetDamageDelay(float newDelay)
     {
-        shootSoundDelay = Mathf.Max(0f, delay);
+        damageDelay = Mathf.Max(0f, newDelay);
     }
     
-    // Set volume levels separately
     public void SetHammerCockVolume(float volume)
     {
         hammerCockVolume = Mathf.Clamp01(volume);
@@ -373,58 +296,20 @@ public class Gun : MonoBehaviour
         shootVolume = Mathf.Clamp01(volume);
     }
     
-    // Play hammer cock sound manually (if not playing immediately)
-    public void PlayHammerCockSound()
-    {
-        if (hammerCockSound != null && gunAudioSource != null)
-        {
-            gunAudioSource.PlayOneShot(hammerCockSound, hammerCockVolume);
-        }
-    }
-    
-    // Play shoot sound manually
-    public void PlayShootSound()
-    {
-        if (shootSound != null && gunAudioSource != null)
-        {
-            gunAudioSource.PlayOneShot(shootSound, shootVolume);
-        }
-    }
-    
-    // ========== OTHER PUBLIC METHODS ==========
-    
-    public void SetDamageDelay(float newDelay)
-    {
-        damageDelay = Mathf.Max(0f, newDelay);
-    }
-    
     public bool IsReadyToFire()
     {
         return canFire && currentCooldown <= 0 && !isInShootingSequence;
     }
     
-    public void SetCameraShake(bool enable, float intensity = 0.1f, float duration = 0.1f)
-    {
-        useCameraShake = enable;
-        shakeIntensity = intensity;
-        shakeDuration = duration;
-    }
-    
-    public void SetWeaponSway(bool enable, float amount = 0.02f)
-    {
-        useWeaponSway = enable;
-        swayAmount = amount;
-    }
-    
-    // Method to cancel current shot (optional)
+    // Cancel the current shot (prevents sound from playing if bullet won't fire)
     public void CancelShot()
     {
         if (currentShotRoutine != null)
         {
             StopCoroutine(currentShotRoutine);
             currentShotRoutine = null;
-            isInShootingSequence = false;
-            Debug.Log("Shot cancelled");
         }
+        isInShootingSequence = false;
+        hasBulletFired = false;
     }
 }
